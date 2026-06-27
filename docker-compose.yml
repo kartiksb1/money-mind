@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: moneymind-db
+    environment:
+      POSTGRES_DB: moneymind
+      POSTGRES_USER: moneymind_user
+      POSTGRES_PASSWORD: changeme
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: moneymind-backend
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/moneymind
+      SPRING_DATASOURCE_USERNAME: moneymind_user
+      SPRING_DATASOURCE_PASSWORD: changeme
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
